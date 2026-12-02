@@ -255,16 +255,25 @@ function ensureFolds() {
   })
 }
 
+// Lines written as "이름| 대사" are dialogue: mark the paragraph so it shows upright in gold.
+const SPEAKER = /^\s*[^\s|"“'*][^|\n]{0,19}\|/
+function ensureSpeakers() {
+  document.querySelectorAll('[data-component="BubbleMessage"] [class*="_prose_"] p').forEach((p) => {
+    const on = SPEAKER.test(p.textContent || '')
+    if (p.classList.contains('nt-say') !== on) p.classList.toggle('nt-say', on)
+  })
+}
+
 export function install(addStyle: (css: string) => () => void): () => void {
   const removeStyle = addStyle(CSS)
   let queued = false
   const tick = () => {
     queued = false
-    try { ensureComposer(); ensureTopBar(); ensureMessageTools(); ensureRegen(); ensureFolds() } catch (e) { console.warn('[novel-theme]', e) }
+    try { ensureComposer(); ensureTopBar(); ensureMessageTools(); ensureRegen(); ensureFolds(); ensureSpeakers() } catch (e) { console.warn('[novel-theme]', e) }
   }
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(tick) } }
   const mo = new MutationObserver(schedule)
-  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label', 'title'] })
+  mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'title'] })
   schedule()
   const iv = setInterval(schedule, 2000)
   return () => {
@@ -272,6 +281,7 @@ export function install(addStyle: (css: string) => () => void): () => void {
     document.querySelectorAll('.nt-row,.nt-plus,.nt-back,.nt-title,.nt-fold-btn,.nt-msg-more,.nt-regen').forEach((n) => n.remove())
     document.querySelectorAll('.nt-msg-hidden').forEach((n) => n.classList.remove('nt-msg-hidden'))
     document.querySelectorAll('.nt-fold').forEach((n) => n.classList.remove('nt-fold'))
+    document.querySelectorAll('.nt-say').forEach((n) => n.classList.remove('nt-say'))
     document.querySelectorAll('[data-nt-checked]').forEach((n) => n.removeAttribute('data-nt-checked'))
   }
 }

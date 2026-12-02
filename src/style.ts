@@ -80,6 +80,7 @@ export const CSS = String.raw`
 /* narration: soft gray italic; dialogue: upright gold (like story apps) */
 [data-component="BubbleMessage"] [class*="_prose_"]{color:color-mix(in srgb,var(--lumiverse-text) 66%,transparent);font-style:italic}
 [data-component="BubbleMessage"] [class*="_proseDialogue_"]{color:color-mix(in oklab,#f2be22 84%,var(--lumiverse-text))!important;font-style:normal;font-weight:500}
+[data-component="BubbleMessage"] [class*="_prose_"] p.nt-say{color:color-mix(in oklab,#f2be22 84%,var(--lumiverse-text));font-style:normal;font-weight:500}
 [data-component="BubbleMessage"] [class*="_proseDialogue_"] em,[data-component="BubbleMessage"] [class*="_proseDialogue_"] [class*="_proseItalic_"]{font-style:italic}
 [data-component="BubbleMessage"] [class*="_prose_"] p:last-child{margin-bottom:0}
 @media (min-width:900px){
