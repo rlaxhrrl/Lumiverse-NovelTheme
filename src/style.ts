@@ -147,7 +147,7 @@ export const CSS = String.raw`
 .nt-sq svg{width:20px;height:20px}
 .nt-plus svg{width:22px;height:22px}
 .nt-model{padding:0 10px 0 13px}
-.nt-model .nt-spark{display:flex;color:#6d5cff}
+.nt-model .nt-spark{display:flex}
 .nt-model .nt-spark svg{width:19px;height:19px}
 .nt-model > svg{width:15px;height:15px;color:var(--nt-muted)}
 .nt-persona{color:#ff6b9a}

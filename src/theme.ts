@@ -60,6 +60,47 @@ function prettyModel(id: string): string {
   return m[1].split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
 }
 
+// ---------- model badge: shape = company, color = model ----------
+const SHAPE: Record<string, string> = {
+  gemini: '<path d="M12 2c.6 4.6 2.4 7.4 7 9.2v1.6c-4.6 1.8-6.4 4.6-7 9.2h-1c-.6-4.6-2.4-7.4-7-9.2v-1.6c4.6-1.8 6.4-4.6 7-9.2z"/>', // ✦
+  claude: '<circle cx="12" cy="12" r="8"/>', // ●
+  gpt: '<path d="M12 3l9 9-9 9-9-9z"/>', // ◆
+  deepseek: '<path d="M12 4l9 16H3z"/>', // ▲
+  grok: '<rect x="4.5" y="4.5" width="15" height="15" rx="2"/>', // ■
+  other: '<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="3"/>', // ○
+}
+const COMPANY: [RegExp, string][] = [
+  [/gemini|gemma|google|vertex|argon/i, 'gemini'],
+  [/claude|anthropic|opus|sonnet|haiku/i, 'claude'],
+  [/gpt|openai|chatgpt|\bo[1-9]\b/i, 'gpt'],
+  [/deepseek/i, 'deepseek'],
+  [/grok|xai/i, 'grok'],
+]
+// per company: [keyword, color]; first match wins, otherwise a shade picked from the name
+const SHADES: Record<string, [RegExp, string][]> = {
+  gemini: [[/argon/i, '#7b5cff'], [/flash.?lite|lite/i, '#2dd4bf'], [/flash/i, '#22b8e6'], [/pro/i, '#3b6cff']],
+  claude: [[/opus/i, '#d9622b'], [/sonnet/i, '#f59e0b'], [/haiku/i, '#f9b98a']],
+  gpt: [[/mini|nano/i, '#6ee7b7'], [/\bo[1-9]/i, '#047857'], [/gpt/i, '#10b981']],
+  deepseek: [[/r1|reason/i, '#1d4ed8'], [/chat|v3/i, '#60a5fa']],
+  grok: [[/mini/i, '#a3a3a3'], [/grok/i, '#e5e5e5']],
+  other: [],
+}
+const FALLBACK: Record<string, string[]> = {
+  gemini: ['#a78bfa', '#818cf8', '#60a5fa'], claude: ['#ea8a5a', '#fbbf24', '#c2410c'], gpt: ['#34d399', '#059669', '#a7f3d0'],
+  deepseek: ['#3b82f6', '#93c5fd', '#1e40af'], grok: ['#d4d4d4', '#737373'], other: ['#f472b6', '#facc15', '#a3e635', '#38bdf8', '#c084fc'],
+}
+function modelBadge(id: string): { key: string; svg: string } {
+  const company = COMPANY.find(([re]) => re.test(id))?.[1] ?? 'other'
+  let color = SHADES[company].find(([re]) => re.test(id))?.[1]
+  if (!color) {
+    let h = 0
+    for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+    const list = FALLBACK[company]
+    color = list[h % list.length]
+  }
+  return { key: company + color, svg: `<svg viewBox="0 0 24 24" fill="currentColor" style="color:${color}">${SHAPE[company]}</svg>` }
+}
+
 function press(label: string) {
   const b = native(label)
   b?.click()
@@ -212,7 +253,13 @@ function ensureComposer() {
 
   // live labels / availability
   const conn = labelOf(native('Connection'))
-  const name = prettyModel(conn.replace(/^Connection:\s*/i, '')) || '모델'
+  const modelId = conn.replace(/^Connection:\s*/i, '').trim()
+  const name = prettyModel(modelId) || '모델'
+  const spark = bar.querySelector('.nt-model .nt-spark') as HTMLElement | null
+  if (spark) {
+    const badge = modelBadge(modelId)
+    if (spark.dataset.key !== badge.key) { spark.dataset.key = badge.key; spark.innerHTML = badge.svg }
+  }
   const mb = bar.querySelector('.nt-model') as HTMLElement
   if (mb && mb.title !== name) mb.title = name
   const opts = bar.querySelector('.nt-opts') as HTMLElement
