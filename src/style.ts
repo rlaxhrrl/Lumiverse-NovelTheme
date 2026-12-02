@@ -76,7 +76,11 @@ export const CSS = String.raw`
 
 /* ---------- body text: like a book ---------- */
 [data-component="BubbleMessage"] [class*="_prose_"]{font-size:16px;line-height:1.85;word-break:normal;line-break:strict;overflow-wrap:anywhere;text-align:justify;text-justify:inter-character}
-[data-component="BubbleMessage"] [class*="_prose_"] p{margin:0 0 .95em}
+[data-component="BubbleMessage"] [class*="_prose_"] p{margin:0 0 1.15em}
+/* narration: soft gray italic; dialogue: upright gold (like story apps) */
+[data-component="BubbleMessage"] [class*="_prose_"]{color:color-mix(in srgb,var(--lumiverse-text) 66%,transparent);font-style:italic}
+[data-component="BubbleMessage"] [class*="_proseDialogue_"]{color:color-mix(in oklab,#f2be22 84%,var(--lumiverse-text))!important;font-style:normal;font-weight:500}
+[data-component="BubbleMessage"] [class*="_proseDialogue_"] em,[data-component="BubbleMessage"] [class*="_proseDialogue_"] [class*="_proseItalic_"]{font-style:italic}
 [data-component="BubbleMessage"] [class*="_prose_"] p:last-child{margin-bottom:0}
 @media (min-width:900px){
   [data-component="BubbleMessage"] [class*="_prose_"]{font-size:16.5px;line-height:1.9}
