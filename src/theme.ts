@@ -20,6 +20,9 @@ const ICON = {
   compass: I('<circle cx="12" cy="12" r="10"/><path d="M16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z"/>'),
   addon: I('<path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="M18 9v6"/><path d="M21 12h-6"/>'),
   wrench: I('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'),
+  spark: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 4.6 2.4 7.4 7 9.2v1.6c-4.6 1.8-6.4 4.6-7 9.2h-1c-.6-4.6-2.4-7.4-7-9.2v-1.6c4.6-1.8 6.4-4.6 7-9.2z"/></svg>',
+  book: I('<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6"/><path d="M9 11h6"/>'),
+  bmark: I('<path d="M6 3h12v18l-6-4-6 4z"/><path d="M9 10l2 2 4-4"/>'),
   more: I('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'),
   clip: I('<path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>'),
   mic: I('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0"/><path d="M12 19v3"/>'),
@@ -179,42 +182,39 @@ function openPlusMenu(anchor: HTMLElement) {
   openMenu(anchor, items)
 }
 
+const PLACEHOLDER = '대사를 입력하세요. 예) 반가워!'
+
 function ensureComposer() {
   const row = document.querySelector('[class*="_inputRow_"]') as HTMLElement | null
   const box = row?.parentElement
   if (!row || !box) return
 
-  if (!row.querySelector('.nt-plus')) {
-    const plus = el('button', { type: 'button', class: 'nt-icon nt-plus', 'aria-label': '더보기 메뉴' }, ICON.plus)
-    plus.addEventListener('click', (e) => { e.stopPropagation(); openPlusMenu(plus) })
-    const wrap = row.querySelector('[class*="_inputWrapper_"]')
-    row.insertBefore(plus, wrap ?? row.firstChild)
-  }
-
   let bar = box.querySelector(':scope > .nt-row') as HTMLElement | null
   if (!bar) {
     bar = el('div', { class: 'nt-row' })
-    const group = el('div', { class: 'nt-group' })
-    const star = el('button', { type: 'button', 'aria-label': '별표 넣기' }, ICON.star)
+    const plus = el('button', { type: 'button', class: 'nt-sq nt-plus', 'aria-label': '더보기 메뉴' }, ICON.plus)
+    plus.addEventListener('click', (e) => { e.stopPropagation(); openPlusMenu(plus) })
+    const model = el('button', { type: 'button', class: 'nt-sq nt-model', 'aria-label': '모델 바꾸기' }, `<span class="nt-spark">${ICON.spark}</span>${ICON.chevron}`)
+    model.addEventListener('click', () => press('Connection'))
+    const persona = el('button', { type: 'button', class: 'nt-sq nt-persona', 'aria-label': '페르소나 바꾸기', title: '페르소나' }, ICON.book)
+    persona.addEventListener('click', () => press('Switch persona'))
+    const opts = el('button', { type: 'button', class: 'nt-sq nt-opts', 'aria-label': '프리셋 옵션', title: '프리셋 옵션' }, ICON.bmark)
+    opts.addEventListener('click', () => press('Prompt Variables'))
+    const star = el('button', { type: 'button', class: 'nt-star', 'aria-label': '별표 넣기' }, ICON.star)
     star.addEventListener('mousedown', (e) => e.preventDefault())
     star.addEventListener('click', () => insertAtCursor('*'))
-    const opts = el('button', { type: 'button', 'aria-label': '프리셋 옵션', class: 'nt-opts' }, ICON.sliders)
-    opts.addEventListener('click', () => press('Prompt Variables'))
-    group.append(star, opts)
-
-    const persona = el('button', { type: 'button', class: 'nt-chipbtn nt-persona', 'aria-label': '페르소나 바꾸기' }, `${ICON.user}<span class="nt-label">내 정보</span>`)
-    persona.addEventListener('click', () => press('Switch persona'))
-    const model = el('button', { type: 'button', class: 'nt-chipbtn nt-model', 'aria-label': '모델 바꾸기' }, `<span class="nt-label"></span><span class="nt-sep"></span>${ICON.swap}`)
-    model.addEventListener('click', () => press('Connection'))
-    bar.append(group, persona, el('span', { class: 'nt-spacer' }), model)
+    bar.append(plus, model, persona, opts, el('span', { class: 'nt-spacer' }), star)
     row.after(bar)
   }
+
+  const ta = row.querySelector('textarea')
+  if (ta && ta.placeholder !== PLACEHOLDER) ta.placeholder = PLACEHOLDER
 
   // live labels / availability
   const conn = labelOf(native('Connection'))
   const name = prettyModel(conn.replace(/^Connection:\s*/i, '')) || '모델'
-  const lab = bar.querySelector('.nt-model .nt-label') as HTMLElement
-  if (lab && lab.textContent !== name) lab.textContent = name
+  const mb = bar.querySelector('.nt-model') as HTMLElement
+  if (mb && mb.title !== name) mb.title = name
   const opts = bar.querySelector('.nt-opts') as HTMLElement
   if (opts) opts.style.display = native('Prompt Variables') ? '' : 'none'
 }

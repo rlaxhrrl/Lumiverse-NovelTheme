@@ -109,14 +109,16 @@ export const CSS = String.raw`
 .nt-title{position:absolute;left:64px;right:120px;top:4px;height:40px;display:flex;align-items:center;justify-content:center;
   font-size:15px;font-weight:600;color:var(--nt-muted);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---------- composer ---------- */
+/* ---------- composer: floating rounded card ---------- */
 [class*="_container_8z0ce"]{
-  display:flex!important;flex-direction:column!important;gap:10px!important;
-  border-radius:26px 26px 0 0!important;padding:12px 14px calc(14px + env(safe-area-inset-bottom))!important;
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+  margin:0 12px calc(10px + env(safe-area-inset-bottom))!important;border-radius:22px!important;
+  padding:14px 12px 12px!important;background:color-mix(in srgb,var(--lumiverse-text) 8%,var(--lumiverse-bg-deep))!important;
+  border:none!important;box-shadow:none!important;
 }
 /* native toolbar stays in the page (our buttons press it) but is not shown */
 [class*="_container_8z0ce"] [class*="_actionBar_"]{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;clip:rect(0 0 0 0)}
-[class*="_container_8z0ce"] [class*="_inputRow_"]{order:1;align-items:center!important;gap:6px!important}
+[class*="_container_8z0ce"] [class*="_inputRow_"]{order:1;align-items:center!important;gap:6px!important;padding:0 4px!important}
 .nt-row{order:2}
 [class*="_container_8z0ce"] [class*="_popoverSlot_"]{order:0}
 /* attach / mic move into the + menu */
@@ -124,32 +126,35 @@ export const CSS = String.raw`
 [class*="_inputRow_"] button[aria-label="Start speech-to-text"],
 [class*="_inputRow_"] button[aria-label="Stop speech-to-text"]{display:none!important}
 [class*="_inputRow_"] textarea{font-size:16px!important;background:transparent!important}
+[class*="_inputRow_"] textarea::placeholder{color:color-mix(in srgb,var(--lumiverse-text) 42%,transparent)!important}
 [class*="_inputWrapper_"]{background:transparent!important;border:none!important;box-shadow:none!important}
 
 /* send button: empty box = "▶ 이어서" (new message), typing = send arrow */
 [class*="_sendBtnShell_"]{width:auto!important}
 [class*="_sendBtn_"]{border-radius:999px!important}
 [class*="_sendBtn_"][aria-label="Nudge for a fresh reply"]{
-  width:auto!important;padding:0 16px!important;gap:6px;background:var(--nt-cta-bg)!important;color:var(--nt-cta)!important;border:none!important;
+  width:auto!important;padding:0 14px!important;gap:6px;background:var(--nt-cta-bg)!important;color:var(--nt-cta)!important;border:none!important;
 }
 [class*="_sendBtn_"][aria-label="Nudge for a fresh reply"] [class*="_sendBtnIcon_"]{display:none!important}
-[class*="_sendBtn_"][aria-label="Nudge for a fresh reply"]::before{content:"";width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
-[class*="_sendBtn_"][aria-label="Nudge for a fresh reply"]::after{content:"이어서";font-size:15px;font-weight:700;white-space:nowrap}
+[class*="_sendBtn_"][aria-label="Nudge for a fresh reply"]::before{content:"";width:0;height:0;border-left:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+[class*="_sendBtn_"][aria-label="Nudge for a fresh reply"]::after{content:"이어서";font-size:14px;font-weight:700;white-space:nowrap}
 
-/* our buttons */
-.nt-icon{width:40px;height:40px;flex-shrink:0;border:none;border-radius:50%;background:transparent;color:var(--nt-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.nt-icon svg{width:21px;height:21px}
+/* bottom row: square chips on the left, * on the right */
 .nt-row{display:flex;align-items:center;gap:8px;min-width:0}
-.nt-group{display:flex;align-items:center;background:var(--nt-chip);border-radius:999px;padding:3px}
-.nt-group button{width:42px;height:36px;border:none;background:transparent;color:var(--nt-muted);border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit}
-.nt-group button svg{width:17px;height:17px}
-.nt-chipbtn{height:42px;padding:0 14px;border:none;border-radius:999px;background:var(--nt-chip);color:var(--nt-muted);display:flex;align-items:center;gap:7px;cursor:pointer;font:inherit;font-size:14px;white-space:nowrap;min-width:0}
-.nt-chipbtn svg{width:16px;height:16px;flex-shrink:0}
-.nt-chipbtn .nt-sep{width:1px;height:18px;background:var(--nt-line)}
-.nt-chipbtn .nt-label{overflow:hidden;text-overflow:ellipsis;max-width:110px}
-@media (max-width:430px){.nt-persona{padding:0 13px}.nt-persona .nt-label{display:none}}
+.nt-sq{height:44px;min-width:44px;padding:0 12px;flex-shrink:0;border:none;border-radius:14px;
+  background:color-mix(in srgb,var(--lumiverse-text) 7%,transparent);color:var(--lumiverse-text);
+  display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:inherit}
+.nt-sq svg{width:20px;height:20px}
+.nt-plus svg{width:22px;height:22px}
+.nt-model{padding:0 10px 0 13px}
+.nt-model .nt-spark{display:flex;color:#6d5cff}
+.nt-model .nt-spark svg{width:19px;height:19px}
+.nt-model > svg{width:15px;height:15px;color:var(--nt-muted)}
+.nt-persona{color:#ff6b9a}
+.nt-star{width:44px;height:44px;border:none;background:transparent;color:var(--lumiverse-text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.nt-star svg{width:22px;height:22px}
 .nt-spacer{flex:1}
-.nt-group button:active,.nt-chipbtn:active,.nt-icon:active,.nt-back:active{transform:scale(.94)}
+.nt-sq:active,.nt-star:active,.nt-back:active{transform:scale(.94)}
 
 /* + menu */
 .nt-menu{position:fixed;z-index:9999;min-width:200px;padding:6px;border-radius:16px;background:var(--lumiverse-bg-elevated);
