@@ -74,16 +74,15 @@ var CSS = String.raw`
 [data-component="BubbleMessage"] .nt-regen:active{transform:scale(.92)}
 
 /* ---------- body text: like a book ---------- */
-[data-component="BubbleMessage"] [class*="_prose_"]{font-size:16px;line-height:1.85;word-break:normal;line-break:strict;overflow-wrap:anywhere;text-align:justify;text-justify:inter-character}
+[data-component="BubbleMessage"] [class*="_prose_"]{font-size:14px;line-height:1.65;word-break:normal;line-break:strict;overflow-wrap:anywhere;text-align:justify;text-justify:inter-character}
 [data-component="BubbleMessage"] [class*="_prose_"] p{margin:0 0 1.15em}
 /* narration: soft gray italic; dialogue: upright gold (like story apps) */
 [data-component="BubbleMessage"] [class*="_prose_"]{color:color-mix(in srgb,var(--lumiverse-text) 66%,transparent);font-style:italic}
 [data-component="BubbleMessage"] [class*="_proseDialogue_"]{color:color-mix(in oklab,#f2be22 84%,var(--lumiverse-text))!important;font-style:normal;font-weight:500}
-[data-component="BubbleMessage"] [class*="_prose_"] p.nt-say{color:color-mix(in oklab,#f2be22 84%,var(--lumiverse-text));font-style:normal;font-weight:500}
 [data-component="BubbleMessage"] [class*="_proseDialogue_"] em,[data-component="BubbleMessage"] [class*="_proseDialogue_"] [class*="_proseItalic_"]{font-style:italic}
 [data-component="BubbleMessage"] [class*="_prose_"] p:last-child{margin-bottom:0}
 @media (min-width:900px){
-  [data-component="BubbleMessage"] [class*="_prose_"]{font-size:16.5px;line-height:1.9}
+  [data-component="BubbleMessage"] [class*="_prose_"]{font-size:15px;line-height:1.7}
 }
 
 /* ---------- long status windows: folded ---------- */
@@ -418,14 +417,6 @@ function ensureFolds() {
     isl.after(btn);
   });
 }
-var SPEAKER = /^\s*[^\s|"“'*][^|\n]{0,19}\|/;
-function ensureSpeakers() {
-  document.querySelectorAll('[data-component="BubbleMessage"] [class*="_prose_"] p').forEach((p) => {
-    const on = SPEAKER.test(p.textContent || "");
-    if (p.classList.contains("nt-say") !== on)
-      p.classList.toggle("nt-say", on);
-  });
-}
 function install(addStyle) {
   const removeStyle = addStyle(CSS);
   let queued = false;
@@ -437,7 +428,6 @@ function install(addStyle) {
       ensureMessageTools();
       ensureRegen();
       ensureFolds();
-      ensureSpeakers();
     } catch (e) {
       console.warn("[novel-theme]", e);
     }
@@ -449,7 +439,7 @@ function install(addStyle) {
     }
   };
   const mo = new MutationObserver(schedule);
-  mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "title"] });
+  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-label", "title"] });
   schedule();
   const iv = setInterval(schedule, 2000);
   return () => {
@@ -460,7 +450,6 @@ function install(addStyle) {
     document.querySelectorAll(".nt-row,.nt-plus,.nt-back,.nt-title,.nt-fold-btn,.nt-msg-more,.nt-regen").forEach((n) => n.remove());
     document.querySelectorAll(".nt-msg-hidden").forEach((n) => n.classList.remove("nt-msg-hidden"));
     document.querySelectorAll(".nt-fold").forEach((n) => n.classList.remove("nt-fold"));
-    document.querySelectorAll(".nt-say").forEach((n) => n.classList.remove("nt-say"));
     document.querySelectorAll("[data-nt-checked]").forEach((n) => n.removeAttribute("data-nt-checked"));
   };
 }
